@@ -1,0 +1,10 @@
+{
+  "name": "sis-calendario-editorial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calendário editorial do LinkedIn do SiS: posts, aprovação da liderança e mídias.",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

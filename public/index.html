@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calendário editorial · SiS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2D5FFF; --blue-int:#2347BF; --blue-dark:#162F81; --navy:#0B1842; --blue-mid:#6286FF; --blue-light:#96AFFF; --blue-xlight:#CBD7FF; --ink:#2D2926;
+  --bg:#F5F7FC; --panel:#FFFFFF; --line:#E3E7F2; --muted:#5B6478; --soft:#F0F3FF;
+  --st-draft:#6B7280; --st-draft-bg:#EEF0F3;
+  --st-wait:#8A5A00; --st-wait-bg:#FFF1D6;
+  --st-adj:#B42318; --st-adj-bg:#FDE7E5;
+  --st-ok:#13693F; --st-ok-bg:#DDF3E7;
+  --st-pub:#2347BF; --st-pub-bg:#E3EAFF;
+  --r:10px; --shadow:0 1px 2px rgba(11,24,66,.06),0 4px 16px rgba(11,24,66,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--navy);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- botões e campos */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:500;font-size:13px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft);border-color:var(--blue-xlight)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-int);border-color:var(--blue-int)}
+.btn.ok{background:var(--st-ok);border-color:var(--st-ok);color:#fff}
+.btn.ok:hover{filter:brightness(.92)}
+.btn.warn{background:#fff;border-color:#F3B8B2;color:var(--st-adj)}
+.btn.warn:hover{background:var(--st-adj-bg)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--soft)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.icon{padding:6px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.inp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%;outline:none}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(45,95,255,.15)}
+textarea.inp{resize:vertical;min-height:90px;line-height:1.5}
+select.inp{padding-right:28px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+
+/* ---------- login */
+#login{min-height:100%;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#fff 0%,var(--soft) 100%)}
+.login-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:var(--shadow)}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;letter-spacing:-.02em;flex:none}
+.login-card h1{font-size:26px;margin:18px 0 6px}
+.login-card p{color:var(--muted);margin:0 0 22px}
+.login-card form{display:flex;flex-direction:column;gap:14px}
+.err{color:var(--st-adj);font-size:13px;min-height:18px}
+
+/* ---------- cabeçalho */
+header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:16px;padding:10px 24px;max-width:1500px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand h1{font-size:17px;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:12px;font-family:Inter}
+nav.tabs{display:flex;gap:4px;margin-left:12px}
+.tab{border:0;background:transparent;padding:8px 12px;border-radius:8px;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.tab:hover{background:var(--soft);color:var(--navy)}
+.tab.on{background:var(--soft);color:var(--blue)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.spacer{flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.who b{color:var(--navy);font-weight:600}
+.role{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--blue)}
+.filters{display:flex;gap:8px;align-items:center;padding:10px 24px;max-width:1500px;margin:0 auto;border-top:1px solid var(--line);flex-wrap:wrap}
+.filters .inp{width:auto;padding:6px 10px;font-size:13px}
+.filters input.inp{width:220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.sum{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:3px 10px 3px 8px;font-size:12px;background:#fff}
+.sum:hover{border-color:var(--blue-xlight)}
+.sum.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(45,95,255,.12)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+main{max-width:1500px;margin:0 auto;padding:20px 24px 60px}
+
+/* ---------- status */
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.st-Rascunho{color:var(--st-draft);background:var(--st-draft-bg)}
+.st-Aguardando{color:var(--st-wait);background:var(--st-wait-bg)}
+.st-Ajustes{color:var(--st-adj);background:var(--st-adj-bg)}
+.st-Aprovado{color:var(--st-ok);background:var(--st-ok-bg)}
+.st-Publicado{color:var(--st-pub);background:var(--st-pub-bg)}
+
+/* ---------- calendário */
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.cal-head h2{font-size:24px;min-width:240px}
+.rule{color:var(--muted);font-size:12px;margin-left:auto}
+.cal-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr)) repeat(2,minmax(84px,.45fr));min-width:980px}
+.cal .dow{padding:9px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);background:#FAFBFF}
+.day{min-height:150px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 6px 8px;display:flex;flex-direction:column;gap:5px;position:relative}
+.day:nth-child(7n){border-right:0}
+.day.out{background:#FBFBFD}
+.day.out .dnum{color:#B9BFCC}
+.day.wkend{background:#F7F8FB}
+.day.today .dnum span{background:var(--blue);color:#fff}
+.day.drop{background:var(--soft);outline:2px dashed var(--blue-light);outline-offset:-3px}
+.dhead{display:flex;align-items:center;gap:6px;min-height:22px}
+.dnum{font-weight:600;font-size:13px}
+.dnum span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;padding:0 4px}
+.dnote{font-size:11px;color:var(--muted)}
+.add{margin-left:auto;opacity:0;border:0;background:transparent;color:var(--blue);font-weight:700;font-size:16px;line-height:1;width:22px;height:22px;border-radius:6px}
+.day:hover .add{opacity:1}
+.add:hover{background:var(--soft)}
+.slot{font-size:11px;color:#8E96A8;border:1px dashed #D5DAE6;border-radius:7px;padding:6px 8px}
+button.slot{background:transparent;text-align:left}
+button.slot:hover{border-color:var(--blue-light);color:var(--blue)}
+.free{font-size:11px;color:#9AA1B1;font-style:italic;padding:2px 2px}
+.chip{display:block;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--pc,var(--blue));background:#fff;border-radius:7px;padding:6px 8px;font-size:12px;line-height:1.35;box-shadow:0 1px 1px rgba(11,24,66,.04)}
+.chip:hover{border-color:var(--blue-xlight);border-left-color:var(--pc,var(--blue));box-shadow:0 2px 8px rgba(11,24,66,.08)}
+.chip[draggable=true]{cursor:grab}
+.chip .p{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block}
+.chip .p .dot{display:inline-block;margin-right:4px;vertical-align:1px}
+.chip .t{font-weight:600;margin:2px 0 5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--navy)}
+.chip .m{display:flex;align-items:center;gap:4px 6px;justify-content:space-between;flex-wrap:wrap}
+.micons{display:inline-flex;gap:5px;color:var(--muted);font-size:11px;align-items:center;white-space:nowrap}
+.micons svg{width:13px;height:13px}
+.wait-flag{position:absolute;top:6px;right:6px}
+
+/* ---------- lista */
+.list{display:flex;flex-direction:column;gap:22px}
+.week h3{font-size:13px;font-family:Inter;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.rows{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:120px 190px 1fr 120px 70px 150px;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;background:#fff;width:100%;border-left:4px solid var(--pc,var(--blue));text-align:left;border-top:0;border-right:0}
+.row:last-child{border-bottom:0}
+.row:hover{background:#FAFBFF}
+.row .d{font-weight:600}
+.row .d small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.row .pr{font-size:12px;color:var(--muted)}
+.row .ti{font-weight:600;min-width:0}
+.row .ti small{display:block;font-weight:400;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--soft);display:grid;place-items:center;color:var(--muted)}
+.empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:var(--r)}
+
+/* ---------- aprovações */
+.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.ap-sec{margin-bottom:30px}
+.ap-sec>h2{font-size:18px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.ap-sec>p{color:var(--muted);margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pc,var(--blue));border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.card .top3{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card .when{font-size:12px;color:var(--muted)}
+.card .when b{color:var(--navy)}
+.card h3{font-size:15px}
+.card .obj{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .last{font-size:12px;background:var(--st-adj-bg);color:#7A1C13;border-radius:7px;padding:7px 9px}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.soon{color:var(--st-adj);font-weight:600}
+
+/* ---------- modal */
+.overlay{position:fixed;inset:0;background:rgba(11,24,66,.45);z-index:50;display:flex;justify-content:center;align-items:flex-start;padding:24px;overflow-y:auto}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:1240px;box-shadow:0 20px 60px rgba(11,24,66,.25);display:flex;flex-direction:column;min-height:calc(100vh - 48px)}
+.m-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:-24px;background:#fff;border-radius:14px 14px 0 0;z-index:3;flex-wrap:wrap}
+.m-head h2{font-size:18px;min-width:0}
+.m-head .sub{color:var(--muted);font-size:13px}
+.m-body{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:0;flex:1}
+.m-left{padding:20px;background:var(--bg);border-right:1px solid var(--line);border-radius:0 0 0 14px}
+.m-right{padding:20px 22px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sec h4{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.pre{white-space:pre-wrap;word-wrap:break-word;font-size:13.5px}
+.box{background:#FAFBFF;border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.meta-grid div small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.actionbar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-radius:0 0 14px 14px;z-index:3}
+.actionbar .msg{color:var(--muted);font-size:13px;margin-right:auto}
+.adj-box{display:flex;flex-direction:column;gap:8px;width:100%}
+
+/* ---------- prévia LinkedIn */
+.li{background:#fff;border:1px solid #DCDFE6;border-radius:10px;overflow:hidden;max-width:540px;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.li-h{display:flex;gap:10px;padding:12px 14px 6px;align-items:center}
+.li-h .n{font-weight:600;font-size:14px;color:rgba(0,0,0,.9)}
+.li-h .s{font-size:12px;color:rgba(0,0,0,.6)}
+.li-t{padding:4px 14px 10px;font-size:14px;color:rgba(0,0,0,.9);white-space:pre-wrap;word-wrap:break-word;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.li-t .more{color:rgba(0,0,0,.6);background:none;border:0;padding:0;font-weight:600}
+.li-t .more:hover{color:var(--blue)}
+.li-media{position:relative;background:#000;display:grid;place-items:center}
+.li-media img,.li-media video{display:block;width:100%;max-height:620px;object-fit:contain;background:#000}
+.li-media iframe{width:100%;height:600px;border:0;background:#fff}
+.car-nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.3);display:grid;place-items:center;font-size:18px}
+.car-nav.l{left:10px}.car-nav.r{right:10px}
+.car-count{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 8px;border-radius:12px}
+.car-dots{display:flex;gap:5px;justify-content:center;padding:8px;background:#fff}
+.car-dots span{width:6px;height:6px;border-radius:50%;background:#C9CED8}
+.car-dots span.on{background:var(--blue)}
+.li-foot{display:flex;justify-content:space-around;border-top:1px solid #E8EAEE;padding:6px;color:rgba(0,0,0,.6);font-size:13px;font-weight:600}
+.li-foot span{padding:6px 8px}
+/* slides de texto quando ainda não há arte */
+.slide{aspect-ratio:1/1;width:100%;background:linear-gradient(150deg,var(--blue) 0%,var(--blue-dark) 100%);color:#fff;padding:36px 34px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.slide .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:700}
+.slide .h{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;font-size:24px;line-height:1.15}
+.slide .b{font-size:14px;opacity:.92;white-space:pre-wrap}
+.placeholder-note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+
+/* ---------- mídias (gestão) */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.mitem{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.mitem .pv{aspect-ratio:1/1;background:var(--soft);display:grid;place-items:center;color:var(--muted);overflow:hidden;position:relative}
+.mitem .pv img,.mitem .pv video{width:100%;height:100%;object-fit:cover}
+.mitem .pv .i{position:absolute;bottom:5px;left:5px;background:rgba(11,24,66,.75);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px}
+.mitem .ft{display:flex;align-items:center;justify-content:space-between;padding:3px 4px;gap:2px}
+.mitem .nm{font-size:11px;color:var(--muted);padding:4px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop{border:1.5px dashed var(--blue-light);border-radius:10px;padding:16px;text-align:center;color:var(--muted);background:#FAFBFF;cursor:pointer;font-size:13px}
+.drop:hover,.drop.over{background:var(--soft);border-color:var(--blue)}
+.prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+.up{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ---------- timeline */
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl .c{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff}
+.tl .c.ap{border-color:#F3C9C4;background:#FFF8F7}
+.tl .c.approver{border-left:3px solid var(--blue)}
+.tl .c .h{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tl .c .h b{color:var(--navy)}
+.tl .c .x{margin-top:4px;white-space:pre-wrap}
+.tl .hx{font-size:12px;color:var(--muted);padding-left:12px;border-left:2px solid var(--line)}
+details.hist summary{cursor:pointer;color:var(--muted);font-size:12px}
+
+/* ---------- formulário */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form .full{grid-column:1/-1}
+.form textarea.copy{min-height:260px}
+.form textarea.cre{min-height:220px}
+
+/* ---------- categorias */
+.cats{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-basis:100%}
+.cpill{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;display:inline-flex;gap:7px;align-items:center;color:var(--navy)}
+.cpill:hover{border-color:var(--blue-xlight)}
+.cpill.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.cpill b{font-weight:500;opacity:.65}
+.ctag{display:inline}
+.ctag .dot{display:inline-block;margin-right:5px;vertical-align:1px}
+.cat-list{display:flex;flex-direction:column;gap:10px}
+.cat-row{display:grid;grid-template-columns:1.3fr 1fr 170px auto;gap:10px;align-items:end;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:10px;padding:12px}
+.cat-row .sw{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1;align-items:center}
+.cat-row .sw small{font-size:11px;color:var(--muted);margin-right:4px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.swb{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);padding:0}
+.swb.on{box-shadow:0 0 0 2px var(--navy)}
+.cat-row .cnt{font-size:12px;color:var(--muted);grid-column:1/-1}
+/* prévia de artigo */
+.art{background:#fff;border:1px solid #DCDFE6;border-radius:10px;overflow:hidden;max-width:540px;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.art-cover{width:100%;aspect-ratio:1.91/1;object-fit:cover;display:block;background:#000}
+.art-cover.ph{background:linear-gradient(150deg,var(--blue),var(--blue-dark));display:grid;place-items:center;color:#fff;font-family:"Inter Tight",Inter,sans-serif;font-weight:700;font-size:20px}
+.art-b{padding:18px 22px 22px}
+.art-t{font-size:24px;line-height:1.2;margin:6px 0}
+.art-m{font-size:12px;color:var(--muted);margin-bottom:14px}
+.art-x{white-space:pre-wrap;word-wrap:break-word;font-size:14.5px;line-height:1.65;color:var(--ink)}
+.art-x .more{color:var(--blue);background:none;border:0;padding:0;font-weight:600}
+
+/* ---------- toast */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;align-items:center}
+.toast{background:var(--navy);color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;box-shadow:var(--shadow);max-width:520px}
+.toast.e{background:#8A1B12}
+
+.loading{padding:60px;text-align:center;color:var(--muted)}
+
+@media (max-width:980px){
+  .m-body{grid-template-columns:1fr}
+  .m-left{border-right:0;border-bottom:1px solid var(--line);border-radius:0}
+  .row{grid-template-columns:78px minmax(0,1fr) auto}
+  .row .ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .pr,.row .fm,.row .mi{display:none}
+  nav.tabs{margin-left:0}
+  .brand small{display:none}
+}
+@media (max-width:700px){
+  .cat-row{grid-template-columns:1fr}
+  .top-row{flex-wrap:wrap;padding:10px 14px;gap:10px}
+  .filters{padding:8px 14px}
+  .filters input.inp{width:100%}
+  main{padding:14px}
+  .overlay{padding:0}
+  .modal{border-radius:0;min-height:100vh}
+  .m-head{top:0;border-radius:0}
+  .form{grid-template-columns:1fr}
+  .who .nm{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="hidden">
+  <div class="login-card">
+    <div class="logo">SiS</div>
+    <h1>Calendário editorial</h1>
+    <p>Posts do LinkedIn institucional, aprovações e mídias em um só lugar.</p>
+    <form id="loginForm">
+      <div class="field"><label for="lgName">Seu nome</label><input id="lgName" class="inp" autocomplete="name" placeholder="Como você quer aparecer nos comentários"></div>
+      <div class="field"><label for="lgPw">Senha de acesso</label><input id="lgPw" class="inp" type="password" autocomplete="current-password" required></div>
+      <div class="err" id="lgErr"></div>
+      <button class="btn primary" type="submit" style="justify-content:center;padding:10px">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><div class="logo">SiS</div><div><h1>Calendário editorial</h1><small>LinkedIn institucional</small></div></div>
+      <nav class="tabs" id="tabs"></nav>
+      <div class="spacer"></div>
+      <button class="btn primary" id="newBtn">+ Novo post</button>
+      <div class="who"><span class="nm"><b id="whoName"></b></span><span class="role" id="whoRole"></span><button class="btn ghost sm" id="logoutBtn">Sair</button></div>
+    </div>
+    <div class="filters" id="filters">
+      <div class="cats" id="catBar"></div>
+      <select class="inp" id="fProduct" aria-label="Filtrar por produto"></select>
+      <select class="inp" id="fStatus" aria-label="Filtrar por status"></select>
+      <input class="inp" id="fQ" type="search" placeholder="Buscar por título ou texto" aria-label="Buscar">
+      <div class="chips" id="sumChips"></div>
+    </div>
+  </header>
+  <main id="main"><div class="loading">Carregando…</div></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="catRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+
+// ================= constantes
+const PRODUCTS = ["SiS Sustentabilidade","SiS Gestão de Fornecedores","SiS Pulse","SiS One","Institucional"];
+const STATUSES = ["Rascunho","Aguardando aprovação","Ajustes solicitados","Aprovado","Publicado"];
+const SCOLOR = {"Rascunho":"#6B7280","Aguardando aprovação":"#D99A1E","Ajustes solicitados":"#D63B2F","Aprovado":"#1E9E5E","Publicado":"#2347BF"};
+const FORMATS = ["Carrossel","Estático","Vídeo","Documento (PDF)","Texto"];
+const CAT_PALETTE = ["#2D5FFF","#2347BF","#162F81","#0B1842","#6286FF","#96AFFF","#0E9384","#7A5AF8","#D97706","#6B7280"];
+const DOW = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const HOLIDAYS = {"2026-12-25":"Natal","2027-01-01":"Confraternização Universal"};
+const NO_POST = {"2026-12-24":"Data comemorativa: sem post","2026-12-31":"Data comemorativa: sem post"};
+const IMG_MAX = 3.8 * 1024 * 1024;
+const FILE_MAX = 500 * 1024 * 1024;
+
+// ================= estado
+const S = { token:null, user:null, posts:[], view:null, month:null, filters:{cat:"",product:"",status:"",q:""}, cats:[], modal:null, uploads:{}, busy:false };
+
+// ================= util
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd = (s) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayS = () => ymd(new Date());
+const fmtD = (s, o) => pd(s).toLocaleDateString("pt-BR", o);
+const short = (s) => fmtD(s, {day:"2-digit", month:"2-digit"});
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const longD = (s) => cap(fmtD(s, {weekday:"long", day:"2-digit", month:"long"}));
+const fmtTS = (iso) => new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+const daysTo = (s) => Math.round((pd(s) - pd(todayS())) / 864e5);
+const sKey = (st) => st.split(" ")[0];
+const stPill = (st) => `<span class="st st-${sKey(st)}"><span class="dot" style="background:${SCOLOR[st]}"></span>${esc(st)}</span>`;
+const isApprover = () => S.user && S.user.role === "approver";
+const isEditor = () => S.user && S.user.role === "editor";
+const mediaUrl = (id) => `/api/media/${encodeURIComponent(id)}?t=${encodeURIComponent(S.token)}`;
+const kindOf = (m) => m.type.startsWith("image/") ? "img" : m.type.startsWith("video/") ? "vid" : "pdf";
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch {} } };
+const ICON = {
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="14" height="14" rx="2"/><path d="M3 8v11a2 2 0 0 0 2 2h11"/></svg>',
+  vid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  txt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+};
+function toast(msg, err=false){ const box=$("#toasts"); while (box.children.length >= 3) box.firstChild.remove(); const t=document.createElement("div"); t.className="toast"+(err?" e":""); t.textContent=msg; $("#toasts").append(t); setTimeout(()=>t.remove(), err?6000:3200); }
+
+// ================= API
+async function api(method, path, body){
+  const r = await fetch(path, { method, headers: { ...(S.token ? {Authorization:"Bearer "+S.token} : {}), ...(body ? {"Content-Type":"application/json"} : {}) }, body: body ? JSON.stringify(body) : undefined });
+  let data = {}; try { data = await r.json(); } catch {}
+  if (r.status === 401 && path !== "/api/login") { logout(data.error || "Sua sessão expirou."); throw new Error(data.error || "Sessão expirada"); }
+  if (!r.ok) { const e = new Error(data.error || `Erro ${r.status}`); e.status = r.status; throw e; }
+  return data;
+}
+function upsert(p){ const i = S.posts.findIndex(x => x.id === p.id); if (i >= 0) S.posts[i] = p; else S.posts.push(p); S.posts.sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id)); }
+async function load(silent){
+  try { const d = await api("GET","/api/posts"); S.posts = d.posts; S.cats = d.categories || S.cats; S.user = {...S.user, ...d.user}; if (!silent || !S.modal) render(); else renderShell(); }
+  catch(e){ if (!silent) $("#main").innerHTML = `<div class="empty">Não foi possível carregar os posts. ${esc(e.message)}</div>`; }
+}
+
+// ================= login
+function showLogin(msg){ $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#lgErr").textContent = msg || ""; $("#lgName").value = store.get("sis.name") || ""; setTimeout(()=>($("#lgName").value ? $("#lgPw") : $("#lgName")).focus(), 50); }
+function logout(msg){ S.token = null; S.user = null; store.set("sis.token", null); store.set("sis.user", null); closeModal(true); showLogin(msg); }
+$("#loginForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault(); $("#lgErr").textContent = "";
+  const btn = ev.submitter || $("#loginForm button"); btn.disabled = true;
+  try {
+    const d = await api("POST","/api/login",{ name: $("#lgName").value.trim(), password: $("#lgPw").value });
+    S.token = d.token; S.user = d.user; store.set("sis.token", d.token); store.set("sis.user", JSON.stringify(d.user)); store.set("sis.name", $("#lgName").value.trim());
+    $("#lgPw").value = ""; start();
+  } catch(e){ $("#lgErr").textContent = e.message; }
+  finally { btn.disabled = false; }
+});
+$("#logoutBtn").addEventListener("click", () => logout());
+
+// ================= filtros e cabeçalho
+function filtered(){
+  const {cat, product, status, q} = S.filters; const qq = q.trim().toLowerCase();
+  return S.posts.filter(p => (!cat || p.category === cat) && (!product || p.product === product) && (!status || p.status === status) &&
+    (!qq || [p.title,p.copy,p.objective,p.creative,p.module,catOf(p).name].join(" ").toLowerCase().includes(qq)));
+}
+function pendingCount(){ return S.posts.filter(p => p.status === (isApprover() ? "Aguardando aprovação" : "Ajustes solicitados")).length; }
+function renderShell(){
+  $("#whoName").textContent = S.user.name; $("#whoRole").textContent = isApprover() ? "Liderança · aprova" : "Conteúdo · edita";
+  $("#newBtn").classList.toggle("hidden", !isEditor());
+  const n = pendingCount();
+  const tabs = [["cal","Calendário"],["list","Lista"],["ap", isApprover() ? "Aprovações" : "Ajustes e aprovações"]];
+  $("#tabs").innerHTML = tabs.map(([k,l]) => `<button class="tab ${S.view===k?"on":""}" data-v="${k}">${l}${k==="ap" && n ? ` <span class="badge" title="${isApprover()?"Aguardando sua aprovação":"Ajustes solicitados"}">${n}</span>` : ""}</button>`).join("");
+  const counts = Object.fromEntries(STATUSES.map(s => [s, S.posts.filter(p=>p.status===s).length]));
+  $("#sumChips").innerHTML = STATUSES.filter(s=>counts[s]).map(s => `<button class="sum ${S.filters.status===s?"on":""}" data-s="${esc(s)}"><span class="dot" style="background:${SCOLOR[s]}"></span>${esc(s)} <b>${counts[s]}</b></button>`).join("");
+  const cc = (id) => S.posts.filter(p => p.category === id).length;
+  $("#catBar").innerHTML = `<button class="cpill ${!S.filters.cat?"on":""}" data-cat="">Todas as categorias <b>${S.posts.length}</b></button>`
+    + S.cats.map(c => `<button class="cpill ${S.filters.cat===c.id?"on":""}" data-cat="${esc(c.id)}"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)} <b>${cc(c.id)}</b></button>`).join("")
+    + (isEditor() ? `<button class="btn ghost sm" id="catManage">Gerenciar categorias</button>` : "");
+  if (S.filters.cat && !S.cats.some(c => c.id === S.filters.cat)) S.filters.cat = "";
+  $("#filters").classList.toggle("hidden", S.view === "ap");
+}
+function initFilters(){
+  $("#fProduct").innerHTML = `<option value="">Todos os produtos</option>` + PRODUCTS.map(p=>`<option>${esc(p)}</option>`).join("");
+  $("#fStatus").innerHTML = `<option value="">Todos os status</option>` + STATUSES.map(p=>`<option>${esc(p)}</option>`).join("");
+  $("#fProduct").onchange = e => { S.filters.product = e.target.value; render(); };
+  $("#fStatus").onchange = e => { S.filters.status = e.target.value; render(); };
+  let t; $("#fQ").oninput = e => { clearTimeout(t); t = setTimeout(()=>{ S.filters.q = e.target.value; render(); }, 180); };
+}
+$("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (!b) return; S.view = b.dataset.v; store.set("sis.view." + S.user.role, S.view); render(); });
+$("#catBar").addEventListener("click", e => {
+  if (e.target.closest("#catManage")) return openCats();
+  const b = e.target.closest("[data-cat]"); if (!b) return; S.filters.cat = b.dataset.cat; render();
+});
+$("#sumChips").addEventListener("click", e => { const b = e.target.closest(".sum"); if (!b) return; S.filters.status = S.filters.status === b.dataset.s ? "" : b.dataset.s; $("#fStatus").value = S.filters.status; render(); });
+$("#newBtn").addEventListener("click", () => openNew(nextFreeDate()));
+
+function render(){
+  renderShell();
+  if (S.view === "cal") renderCal(); else if (S.view === "list") renderList(); else renderApprovals();
+}
+
+// ================= chips de post
+function mediaIcons(p){
+  const ms = p.media || []; const nImg = ms.filter(m=>kindOf(m)==="img").length, nVid = ms.filter(m=>kindOf(m)==="vid").length, nPdf = ms.filter(m=>kindOf(m)==="pdf").length;
+  let h = "";
+  if (nImg > 1) h += `<span title="Carrossel com ${nImg} imagens">${ICON.car}${nImg}</span>`; else if (nImg === 1) h += `<span title="Imagem">${ICON.img}</span>`;
+  if (nVid) h += `<span title="Vídeo">${ICON.vid}${nVid>1?nVid:""}</span>`;
+  if (nPdf) h += `<span title="PDF">${ICON.pdf}</span>`;
+  if (!ms.length) h += `<span title="Sem mídia anexada" style="opacity:.6">sem mídia</span>`;
+  const nc = (p.comments||[]).length; if (nc) h += `<span title="${nc} comentário(s)">${ICON.chat}${nc}</span>`;
+  return `<span class="micons">${h}</span>`;
+}
+const catOf = (p) => S.cats.find(c => c.id === p.category) || { id:p.category, name:p.category || "Sem categoria", color:"#6B7280", author:"SiS", preview:"linkedin" };
+const prodOnly = (p) => [p.product, (p.module && p.module !== p.product && p.module !== "Institucional") ? p.module : ""].filter(Boolean).join(" · ");
+const prodLabel = (p) => esc([catOf(p).name, prodOnly(p)].filter(Boolean).join(" · "));
+const catTag = (p) => { const c = catOf(p); return `<span class="ctag"><span class="dot" style="background:${esc(c.color)}"></span>${esc(c.name)}</span>`; };
+const initials = (n) => n.trim() === "SiS" ? "SiS" : n.trim().split(/\s+/).map(w => w[0] || "").slice(0,2).join("").toUpperCase() || "SiS";
+function chip(p){
+  const po = prodOnly(p);
+  return `<button class="chip" data-id="${esc(p.id)}" style="--pc:${esc(catOf(p).color)}" ${isEditor()?'draggable="true"':""}>
+    <div class="p">${catTag(p)}${po ? ` · ${esc(po)}` : ""}</div>
+    <div class="t">${esc(p.title || "(sem título)")}</div>
+    <div class="m">${stPill(p.status)}${mediaIcons(p)}</div></button>`;
+}
+
+// ================= calendário
+function renderCal(){
+  const {y, m} = S.month;
+  const first = new Date(y, m, 1), last = new Date(y, m+1, 0);
+  const start = new Date(first); start.setDate(1 - ((first.getDay()+6)%7));
+  const end = new Date(last); end.setDate(last.getDate() + (6 - (last.getDay()+6)%7));
+  const byDate = {}; filtered().forEach(p => (byDate[p.date] ||= []).push(p));
+  const allByDate = {}; S.posts.forEach(p => (allByDate[p.date] ||= []).push(p));
+  let cells = "";
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+    const ds = ymd(d), wd = (d.getDay()+6)%7, out = d.getMonth() !== m;
+    const ps = byDate[ds] || [];
+    const hasArticle = (allByDate[ds]||[]).some(p => catOf(p).preview === "artigo");
+    const artCat = S.cats.find(c => c.preview === "artigo");
+    let extra = "";
+    if (!out && NO_POST[ds] && !ps.length) extra += `<div class="free">${esc(NO_POST[ds])}</div>`;
+    else if (!out && wd === 0 && !hasArticle) extra += isEditor() && artCat ? `<button class="slot" data-art="${ds}" data-artcat="${esc(artCat.id)}">+ ${esc(artCat.name)}</button>` : `<div class="slot">Artigo</div>`;
+    else if (!out && wd === 4 && !ps.length) extra += `<div class="free">Livre: sem posts</div>`;
+    const note = HOLIDAYS[ds] && !out ? `<span class="dnote">${esc(HOLIDAYS[ds])}</span>` : "";
+    cells += `<div class="day ${out?"out":""} ${wd>4?"wkend":""} ${ds===todayS()?"today":""}" data-date="${ds}">
+      <div class="dhead"><span class="dnum"><span>${d.getDate()}</span></span>${note}${isEditor() && !out ? `<button class="add" title="Novo post em ${short(ds)}" data-new="${ds}">+</button>` : ""}</div>
+      ${ps.map(chip).join("")}${extra}</div>`;
+  }
+  const title = cap(first.toLocaleDateString("pt-BR", {month:"long", year:"numeric"}));
+  $("#main").innerHTML = `
+    <div class="cal-head">
+      <button class="btn icon" id="prevM" aria-label="Mês anterior">‹</button>
+      <h2>${esc(title)}</h2>
+      <button class="btn icon" id="nextM" aria-label="Próximo mês">›</button>
+      <button class="btn sm" id="todayM">Hoje</button>
+      <span class="rule">Segunda: artigo · Terça a quinta: posts · Sexta: livre${isEditor()?" · Arraste um post para mudar a data":""}</span>
+    </div>
+    <div class="cal-wrap"><div class="cal">${DOW.map(d=>`<div class="dow">${d}</div>`).join("")}${cells}</div></div>`;
+  $("#prevM").onclick = () => { S.month = m===0 ? {y:y-1,m:11} : {y, m:m-1}; renderCal(); };
+  $("#nextM").onclick = () => { S.month = m===11 ? {y:y+1,m:0} : {y, m:m+1}; renderCal(); };
+  $("#todayM").onclick = () => { const t = new Date(); S.month = {y:t.getFullYear(), m:t.getMonth()}; renderCal(); };
+  bindChips($("#main"), filtered());
+  $$("[data-new]").forEach(b => b.onclick = (e) => { e.stopPropagation(); openNew(b.dataset.new); });
+  $$("[data-art]").forEach(b => b.onclick = () => openNew(b.dataset.art, b.dataset.artcat));
+  if (isEditor()) bindDnD();
+}
+function bindChips(root, ctxList){
+  const ids = ctxList.map(p=>p.id);
+  $$(".chip,.row,[data-open]", root).forEach(el => el.addEventListener("click", (e) => { if (e.target.closest("[data-quick]")) return; const id = el.dataset.id || el.dataset.open; if (id) openPost(id, ids); }));
+}
+function bindDnD(){
+  let dragId = null;
+  $$(".chip[draggable=true]").forEach(c => { c.addEventListener("dragstart", e => { dragId = c.dataset.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragId); }); });
+  $$(".day").forEach(d => {
+    d.addEventListener("dragover", e => { if (!dragId) return; e.preventDefault(); d.classList.add("drop"); });
+    d.addEventListener("dragleave", () => d.classList.remove("drop"));
+    d.addEventListener("drop", async e => {
+      e.preventDefault(); d.classList.remove("drop"); const id = dragId; dragId = null;
+      const p = S.posts.find(x=>x.id===id); const to = d.dataset.date; if (!p || p.date === to) return;
+      try { const r = await api("PUT", `/api/posts/${id}`, { date: to, version: p.version }); upsert(r.post); render(); toast(`“${p.title}” movido para ${short(to)}.`); }
+      catch(err){ toast(err.message, true); load(); }
+    });
+  });
+}
+function nextFreeDate(){
+  const used = new Set(S.posts.map(p=>p.date)); const d = new Date(); d.setDate(d.getDate()+1);
+  for (let i=0;i<120;i++){ const wd=(d.getDay()+6)%7; const s=ymd(d); if (wd>=1 && wd<=3 && !used.has(s) && !NO_POST[s] && !HOLIDAYS[s]) return s; d.setDate(d.getDate()+1); }
+  return todayS();
+}
+
+// ================= lista
+function renderList(){
+  const ps = filtered();
+  if (!ps.length) { $("#main").innerHTML = `<div class="empty">Nenhum post com esses filtros.</div>`; return; }
+  const groups = {};
+  ps.forEach(p => { const d = pd(p.date); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay()+6)%7)); (groups[ymd(mon)] ||= []).push(p); });
+  $("#main").innerHTML = `<div class="list">` + Object.keys(groups).sort().map(w => {
+    const sun = pd(w); sun.setDate(sun.getDate()+6);
+    return `<section class="week"><h3>Semana de ${short(w)} a ${short(ymd(sun))}</h3><div class="rows">` + groups[w].map(p => {
+      const im = (p.media||[]).find(m=>kindOf(m)==="img");
+      const th = im ? `<img class="thumb" loading="lazy" src="${mediaUrl(im.id)}" alt="">` : `<div class="thumb">${(p.media||[]).some(m=>kindOf(m)==="vid")?ICON.vid:ICON.txt}</div>`;
+      return `<button class="row" data-id="${esc(p.id)}" style="--pc:${esc(catOf(p).color)}">
+        <div class="d">${short(p.date)}<small>${cap(fmtD(p.date,{weekday:"short"}).replace(".",""))}</small></div>
+        <div class="pr">${prodLabel(p)}</div>
+        <div class="ti">${esc(p.title||"(sem título)")}<small>${esc(p.objective)}</small></div>
+        <div class="fm"><span class="micons">${esc(p.format)}</span></div>
+        <div class="mi">${th}</div>
+        <div>${stPill(p.status)}</div></button>`;
+    }).join("") + `</div></section>`;
+  }).join("") + `</div>`;
+  bindChips($("#main"), ps);
+}
+
+// ================= aprovações
+function apCard(p){
+  const dt = daysTo(p.date);
+  const when = dt < 0 ? `<span class="soon">Data já passou (${short(p.date)})</span>` : dt === 0 ? `<span class="soon">Publica hoje</span>` : dt === 1 ? `<span class="soon">Publica amanhã</span>` : `Publica em <b>${dt} dias</b> · ${short(p.date)}`;
+  const lastAdj = [...(p.comments||[])].reverse().find(c => c.status === "Ajustes solicitados");
+  const canQuick = isApprover() && p.status === "Aguardando aprovação";
+  return `<div class="card" style="--pc:${esc(catOf(p).color)}">
+    <div class="top3"><span class="when">${when}</span>${stPill(p.status)}</div>
+    <div class="kicker" style="color:var(--muted)">${prodLabel(p)} · ${esc(p.format)}</div>
+    <h3>${esc(p.title)}</h3>
+    <div class="obj">${esc(p.objective)}</div>
+    ${p.status==="Ajustes solicitados" && lastAdj ? `<div class="last"><b>${esc(lastAdj.by)}:</b> ${esc(lastAdj.text)}</div>` : ""}
+    <div class="acts">
+      <button class="btn primary sm" data-open="${esc(p.id)}">${canQuick ? "Revisar post" : "Abrir"}</button>
+      ${canQuick ? `<button class="btn ok sm" data-quick="ok" data-id="${esc(p.id)}">Aprovar</button>` : ""}
+      ${mediaIcons(p)}
+    </div></div>`;
+}
+function renderApprovals(){
+  const by = (s) => S.posts.filter(p=>p.status===s).sort((a,b)=>a.date.localeCompare(b.date));
+  const sec = (title, desc, list, emptyMsg) => `<section class="ap-sec"><h2>${title} <span class="badge" style="background:${list.length?"var(--blue)":"#B9BFCC"}">${list.length}</span></h2><p>${desc}</p>${list.length ? `<div class="ap-grid">${list.map(apCard).join("")}</div>` : `<div class="empty">${emptyMsg}</div>`}</section>`;
+  let h;
+  if (isApprover()) {
+    h = sec("Aguardando sua aprovação","Ordenados pela data de publicação. Abra cada post para ver a prévia, as mídias e o texto dos cards.", by("Aguardando aprovação"), "Nenhum post esperando aprovação.")
+      + sec("Ajustes solicitados","Posts que você devolveu e que a equipe está ajustando.", by("Ajustes solicitados"), "Nenhum ajuste pendente.")
+      + sec("Aprovados","Prontos para publicar.", by("Aprovado"), "Nenhum post aprovado ainda.");
+  } else {
+    h = sec("Ajustes solicitados pela liderança","Ajuste o post e envie de novo para aprovação.", by("Ajustes solicitados"), "Nenhum ajuste pendente.")
+      + sec("Aguardando aprovação","Já enviados para a liderança.", by("Aguardando aprovação"), "Nenhum post aguardando.")
+      + sec("Rascunhos","Ainda não enviados para aprovação.", by("Rascunho"), "Nenhum rascunho.")
+      + sec("Aprovados","Prontos para publicar. Depois de publicar, marque como publicado.", by("Aprovado"), "Nenhum post aprovado ainda.");
+  }
+  $("#main").innerHTML = h;
+  const order = ["Aguardando aprovação","Ajustes solicitados","Rascunho","Aprovado"];
+  bindChips($("#main"), order.flatMap(by));
+  $$("[data-quick=ok]").forEach(b => b.onclick = async (e) => { e.stopPropagation(); b.disabled = true; await changeStatus(b.dataset.id, "Aprovado"); });
+}
+
+// ================= ações
+async function changeStatus(id, status, comment){
+  try { const r = await api("POST", `/api/posts/${id}/status`, { status, comment }); upsert(r.post);
+    toast(status==="Aprovado" ? "Post aprovado." : status==="Ajustes solicitados" ? "Ajustes enviados para a equipe." : `Status: ${status}.`);
+    render(); if (S.modal && S.modal.id === id) renderModal(); return r.post;
+  } catch(e){ toast(e.message, true); render(); }
+}
+
+// ================= modal
+function openPost(id, ctx){ S.modal = { id, mode:"view", ctx: ctx || filtered().map(p=>p.id), adj:false }; renderModal(); }
+function openNew(date, catId){
+  const c = S.cats.find(x => x.id === (catId || S.filters.cat)) || S.cats[0] || { id:"posts", preview:"linkedin" };
+  S.modal = { id:null, mode:"edit", ctx:[], draft:{ date, category:c.id, product:"", module:"", title:"", objective:"", copy:"", creative:"", format: c.preview==="artigo" ? "Texto" : "Carrossel", notes:"" }, dirty:false };
+  renderModal();
+}
+function closeModal(force){
+  if (!force && S.modal && S.modal.mode==="edit" && S.modal.dirty && !confirm("Descartar as alterações não salvas?")) return;
+  if (!force && S.modal && Object.keys(S.uploads).length && !confirm("Há envios de mídia em andamento. Fechar mesmo assim?")) return;
+  S.modal = null; $("#modalRoot").innerHTML = ""; document.body.style.overflow = "";
+}
+document.addEventListener("keydown", (e) => {
+  if (!S.modal) return;
+  if (e.key === "Escape") closeModal();
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
+  if (!typing && S.modal.mode === "view" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) navModal(e.key === "ArrowRight" ? 1 : -1);
+});
+function navModal(dir){
+  const {ctx, id} = S.modal; const i = ctx.indexOf(id); const j = i + dir;
+  if (i < 0 || j < 0 || j >= ctx.length) return;
+  S.modal.id = ctx[j]; S.modal.adj = false; S.modal.car = 0; renderModal();
+}
+
+// ---- prévia LinkedIn
+function parseCards(text){
+  const parts = String(text||"").split(/^\s*CARD\s+\d+\s*$/mi).map(s=>s.trim()).filter(Boolean);
+  return parts.map(p => { const lines = p.split("\n").map(s=>s.trim()).filter(Boolean); return { h: lines[0] || "", b: lines.slice(1).join("\n") }; });
+}
+function articlePreview(p){
+  const c = catOf(p), ms = p.media || [];
+  const img = ms.find(m=>kindOf(m)==="img"), vid = ms.find(m=>kindOf(m)==="vid");
+  const cover = img ? `<img class="art-cover" src="${mediaUrl(img.id)}" alt="">` : vid ? `<video class="art-cover" controls preload="metadata" playsinline src="${mediaUrl(vid.id)}"></video>` : `<div class="art-cover ph"><span>${esc(c.name)}</span></div>`;
+  const full = p.copy || "", cut = 900, long = full.length > cut;
+  const txt = long && !S.modal.more ? esc(full.slice(0, full.lastIndexOf(" ", cut))) + `… <button class="more" id="moreBtn">continuar lendo</button>` : esc(full) + (long ? ` <button class="more" id="moreBtn">mostrar menos</button>` : "");
+  const others = ms.length - (img || vid ? 1 : 0);
+  return `<div class="art">${cover}<div class="art-b"><div class="kicker">${esc(c.name)}</div><h3 class="art-t">${esc(p.title || "(sem título)")}</h3>
+    <div class="art-m">${esc(c.author)} · ${esc(longD(p.date))}</div><div class="art-x">${txt || '<span style="color:#999">Sem texto.</span>'}</div></div></div>
+    <div class="placeholder-note">${img || vid ? "A primeira mídia aparece como capa." : "Sem capa anexada."}${others > 0 ? ` Mais ${others} mídia(s) em “Mídias”.` : ""}</div>`;
+}
+function liPreview(p){
+  if (catOf(p).preview === "artigo") return articlePreview(p);
+  const author = catOf(p).author || "SiS";
+  const full = p.copy || ""; const cut = 260; const long = full.length > cut;
+  const showAll = S.modal.more;
+  const txt = long && !showAll ? esc(full.slice(0, full.lastIndexOf(" ", cut) > 120 ? full.lastIndexOf(" ", cut) : cut)) + `… <button class="more" id="moreBtn">ver mais</button>` : esc(full) + (long ? ` <button class="more" id="moreBtn">ver menos</button>` : "");
+  const ms = p.media || [];
+  const imgs = ms.filter(m=>kindOf(m)==="img"), vids = ms.filter(m=>kindOf(m)==="vid"), pdfs = ms.filter(m=>kindOf(m)==="pdf");
+  let mediaH = "", note = "";
+  if (vids.length) mediaH = `<div class="li-media"><video controls preload="metadata" playsinline src="${mediaUrl(vids[0].id)}"></video></div>`;
+  else if (imgs.length > 1) {
+    const i = Math.min(S.modal.car || 0, imgs.length-1);
+    mediaH = `<div class="li-media"><img src="${mediaUrl(imgs[i].id)}" alt="Imagem ${i+1} de ${imgs.length}">
+      <span class="car-count">${i+1} / ${imgs.length}</span>
+      ${i>0?`<button class="car-nav l" data-car="-1" aria-label="Anterior">‹</button>`:""}${i<imgs.length-1?`<button class="car-nav r" data-car="1" aria-label="Próxima">›</button>`:""}</div>
+      <div class="car-dots">${imgs.map((_,k)=>`<span class="${k===i?"on":""}"></span>`).join("")}</div>`;
+  }
+  else if (imgs.length === 1) mediaH = `<div class="li-media"><img src="${mediaUrl(imgs[0].id)}" alt=""></div>`;
+  else if (pdfs.length) mediaH = `<div class="li-media"><iframe src="${mediaUrl(pdfs[0].id)}" title="${esc(pdfs[0].name)}"></iframe></div>`;
+  else {
+    const cards = parseCards(p.creative);
+    if (cards.length) {
+      const i = Math.min(S.modal.car || 0, cards.length-1), c = cards[i];
+      mediaH = `<div class="li-media"><div class="slide"><div class="k">Card ${i+1} de ${cards.length}</div><div class="h">${esc(c.h)}</div><div class="b">${esc(c.b)}</div></div>
+        ${i>0?`<button class="car-nav l" data-car="-1" aria-label="Anterior">‹</button>`:""}${i<cards.length-1?`<button class="car-nav r" data-car="1" aria-label="Próximo">›</button>`:""}</div>
+        ${cards.length>1?`<div class="car-dots">${cards.map((_,k)=>`<span class="${k===i?"on":""}"></span>`).join("")}</div>`:""}`;
+      note = `Sem arte anexada: a prévia mostra o texto dos cards.`;
+    } else note = "Sem mídia anexada.";
+  }
+  if (vids.length && (imgs.length || vids.length > 1)) note = `Este post tem ${ms.length} mídias; a prévia mostra o primeiro vídeo. Veja todas em “Mídias”.`;
+  return `<div class="li">
+    <div class="li-h"><div class="logo" style="width:46px;height:46px">${esc(initials(author))}</div><div><div class="n">${esc(author)}</div><div class="s">${esc(longD(p.date))} · LinkedIn</div></div></div>
+    <div class="li-t">${txt || '<span style="color:#999">Sem copy.</span>'}</div>
+    ${mediaH}
+    <div class="li-foot"><span>Gostei</span><span>Comentar</span><span>Compartilhar</span></div>
+  </div>${note?`<div class="placeholder-note">${esc(note)}</div>`:""}`;
+}
+
+// ---- mídias (gestão)
+function mediaManager(p){
+  const ms = p.media || []; const ups = Object.values(S.uploads).filter(u=>u.postId===p.id);
+  const items = ms.map((m,i) => {
+    const k = kindOf(m);
+    const pv = k==="img" ? `<img loading="lazy" src="${mediaUrl(m.id)}" alt="">` : k==="vid" ? `<video preload="metadata" muted src="${mediaUrl(m.id)}#t=0.5"></video>` : ICON.pdf;
+    return `<div class="mitem"><div class="pv">${pv}<span class="i">${i+1}${k==="vid"?" · vídeo":k==="pdf"?" · PDF":""}</span></div>
+      <div class="nm" title="${esc(m.name)}">${esc(m.name)}</div>
+      ${isEditor()?`<div class="ft"><button class="btn ghost sm icon" data-mv="${i}" data-d="-1" ${i===0?"disabled":""} title="Mover para antes">‹</button>
+        <button class="btn ghost sm" data-rm="${esc(m.id)}" title="Remover" style="color:var(--st-adj)">Remover</button>
+        <button class="btn ghost sm icon" data-mv="${i}" data-d="1" ${i===ms.length-1?"disabled":""} title="Mover para depois">›</button></div>`:""}</div>`;
+  }).join("");
+  const upH = Object.entries(S.uploads).filter(([,u])=>u.postId===p.id).map(([k,u]) => `<div class="up" data-up="${k}">${esc(u.name)} · <span class="lb">${esc(u.label)}</span><div class="prog"><i style="width:${Math.round(u.pct)}%"></i></div></div>`).join("");
+  return `<div class="sec"><h4>Mídias ${ms.length?`<span class="role">${ms.length}</span>`:""}</h4>
+    ${ms.length ? `<div class="mgrid">${items}</div>` : `<div class="box" style="color:var(--muted);font-size:13px">Nenhuma mídia anexada${isEditor()?"":" ainda"}.</div>`}
+    ${isEditor() ? `<label class="drop" id="dropZone" style="display:block;margin-top:10px">
+        <input type="file" id="fileIn" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,application/pdf" class="sr">
+        <b style="color:var(--blue)">Adicionar imagens, vídeo ou PDF</b><br>Arraste os arquivos aqui ou clique para escolher. Para carrossel, envie as imagens na ordem dos cards.</label>${upH}` : ""}
+  </div>`;
+}
+
+// ---- comentários e histórico
+function timeline(p){
+  const cs = (p.comments||[]).map(c => `<div class="c ${c.status==="Ajustes solicitados"?"ap":""} ${c.role==="approver"?"approver":""}"><div class="h"><b>${esc(c.by)}</b>${c.role==="approver"?'<span class="role">Liderança</span>':""}${c.status?stPill(c.status):""}<span>${fmtTS(c.at)}</span></div><div class="x">${esc(c.text)}</div></div>`).join("");
+  const hs = [...(p.history||[])].reverse().map(h => `<div class="hx">${fmtTS(h.at)} · ${esc(h.by)}: ${esc(h.text)}</div>`).join("");
+  return `<div class="sec"><h4>Comentários</h4><div class="tl">${cs || '<div style="color:var(--muted);font-size:13px">Nenhum comentário ainda.</div>'}
+    <div style="display:flex;gap:8px;align-items:flex-start"><textarea class="inp" id="cmtIn" rows="2" style="min-height:44px" placeholder="Escreva um comentário"></textarea><button class="btn" id="cmtBtn">Comentar</button></div>
+    ${hs ? `<details class="hist"><summary>Histórico de alterações</summary><div class="tl" style="margin-top:8px">${hs}</div></details>` : ""}</div></div>`;
+}
+
+// ---- formulário
+function editForm(d){
+  const opt = (arr, v) => arr.map(x => `<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+  return `<form class="form" id="editForm" autocomplete="off">
+    <div class="field"><label>Data</label><input class="inp" type="date" name="date" value="${esc(d.date)}" required></div>
+    <div class="field"><label>Categoria</label><select class="inp" name="category">${S.cats.map(c => `<option value="${esc(c.id)}" ${c.id===d.category?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Produto (opcional)</label><select class="inp" name="product"><option value="">Não se aplica</option>${opt(PRODUCTS, d.product)}</select></div>
+    <div class="field"><label>Módulo ou tema (opcional)</label><input class="inp" name="module" value="${esc(d.module)}" placeholder="Ex.: LCA, curva MAC, GRC"></div>
+    <div class="field full"><label>Título interno (aparece no calendário)</label><input class="inp" name="title" value="${esc(d.title)}" required maxlength="120"></div>
+    <div class="field"><label>Formato</label><select class="inp" name="format">${opt(FORMATS, d.format)}</select></div>
+    <div class="field"></div>
+    <div class="field full"><label>Objetivo</label><textarea class="inp" name="objective" rows="3" style="min-height:70px">${esc(d.objective)}</textarea></div>
+    <div class="field full"><label>Copy do post</label><textarea class="inp copy" name="copy">${esc(d.copy)}</textarea></div>
+    <div class="field full"><label>Copy do criativo (use “CARD 1”, “CARD 2”… para separar os cards)</label><textarea class="inp cre" name="creative">${esc(d.creative)}</textarea></div>
+    <div class="field full"><label>Observações internas</label><textarea class="inp" name="notes" rows="2" style="min-height:60px">${esc(d.notes)}</textarea></div>
+  </form>`;
+}
+function readForm(){ const f = $("#editForm"); const o = {}; new FormData(f).forEach((v,k)=>o[k]=v); return o; }
+
+// ---- render
+function renderModal(){
+  const M = S.modal; if (!M) return;
+  const post = M.id ? S.posts.find(x=>x.id===M.id) : null;
+  if (M.id && !post) { closeModal(true); toast("Este post não existe mais.", true); return; }
+  document.body.style.overflow = "hidden";
+  const editing = M.mode === "edit";
+  if (editing && !M.draft) M.draft = { ...post };
+  const p = editing ? { ...(post||{}), ...M.draft, media: post ? post.media : [] } : post;
+  const i = M.ctx.indexOf(M.id);
+  const navH = !editing && M.ctx.length > 1 && i >= 0 ? `<button class="btn sm" id="mPrev" ${i<=0?"disabled":""}>‹ Anterior</button><span class="sub">${i+1} de ${M.ctx.length}</span><button class="btn sm" id="mNext" ${i>=M.ctx.length-1?"disabled":""}>Próximo ›</button>` : "";
+  const head = `<div class="m-head">
+    <div style="min-width:0;flex:1"><div class="kicker" id="mKicker">${prodLabel(p)}</div><h2>${esc(p.title || (M.id ? "(sem título)" : "Novo post"))}</h2><div class="sub">${p.date ? esc(longD(p.date)) : ""}</div></div>
+    ${post ? stPill(post.status) : ""}${navH}<button class="btn icon ghost" id="mClose" aria-label="Fechar" style="font-size:18px;width:34px">✕</button></div>`;
+
+  let right;
+  if (editing) right = editForm(M.draft) + (post ? "" : `<div class="box" style="font-size:13px;color:var(--muted)">Salve o post para adicionar imagens, vídeo ou PDF.</div>`);
+  else right = `
+    <div class="meta-grid">
+      <div><small>Data</small>${esc(short(p.date))} · ${esc(fmtD(p.date,{weekday:"long"}))}</div>
+      <div><small>Categoria</small>${catTag(p)}</div>
+      <div><small>Produto</small>${esc(prodOnly(p)) || "Não se aplica"}</div>
+      <div><small>Formato</small>${esc(p.format)}</div>
+    </div>
+    <div class="sec"><h4>Objetivo</h4><div class="pre">${esc(p.objective) || "—"}</div></div>
+    ${mediaManager(p)}
+    <div class="sec"><h4>Copy do criativo</h4><div class="box pre">${esc(p.creative) || "—"}</div></div>
+    <div class="sec"><h4>Copy do post</h4><div class="box pre">${esc(p.copy) || "—"}</div></div>
+    ${p.notes ? `<div class="sec"><h4>Observações internas</h4><div class="box pre">${esc(p.notes)}</div></div>` : ""}
+    ${timeline(p)}`;
+
+  let bar = "";
+  if (editing) bar = `<span class="msg">${post ? "Editando post." + (post.status==="Aprovado"?" Alterar o conteúdo de um post aprovado devolve ele para aprovação.":"") : "Novo post."}</span>
+    <button class="btn" id="cancelEd">Cancelar</button>
+    ${post ? "" : `<button class="btn" id="saveDraft">Salvar como rascunho</button>`}
+    <button class="btn primary" id="saveEd">${post ? "Salvar" : "Salvar e enviar para aprovação"}</button>`;
+  else if (isApprover()) {
+    if (M.adj) bar = `<div class="adj-box"><textarea class="inp" id="adjText" rows="3" placeholder="Descreva os ajustes (o que mudar no texto, na arte ou no vídeo)"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="adjCancel">Cancelar</button><button class="btn warn" id="adjSend" style="background:var(--st-adj);color:#fff;border-color:var(--st-adj)">Enviar pedido de ajustes</button></div></div>`;
+    else if (post.status === "Aguardando aprovação") bar = `<span class="msg">Este post precisa da sua aprovação.</span><button class="btn warn" id="adjBtn">Solicitar ajustes</button><button class="btn ok" id="okBtn">Aprovar</button>`;
+    else if (post.status === "Ajustes solicitados") bar = `<span class="msg">Você pediu ajustes neste post.</span><button class="btn ok" id="okBtn">Aprovar mesmo assim</button>`;
+    else if (post.status === "Aprovado") bar = `<span class="msg">Você aprovou este post.</span><button class="btn" id="reopenBtn">Desfazer aprovação</button>`;
+    else bar = `<span class="msg">${post.status === "Rascunho" ? "Rascunho: ainda não enviado para aprovação." : "Post publicado."}</span>`;
+  } else {
+    const st = post.status;
+    bar = `<span class="msg">${st==="Ajustes solicitados"?"A liderança pediu ajustes. Edite e envie de novo.":st==="Aguardando aprovação"?"Aguardando aprovação da liderança.":st==="Aprovado"?"Aprovado pela liderança.":st==="Publicado"?"Publicado.":"Rascunho."}</span>
+      <button class="btn ghost" id="delBtn" style="color:var(--st-adj)">Excluir</button>
+      <button class="btn" id="editBtn">Editar</button>
+      ${st==="Rascunho"||st==="Ajustes solicitados" ? `<button class="btn primary" id="submitBtn">Enviar para aprovação</button>` : ""}
+      ${st==="Aprovado" ? `<button class="btn primary" id="pubBtn">Marcar como publicado</button>` : ""}`;
+  }
+
+  const scrollTop = $(".overlay") ? $(".overlay").scrollTop : 0;
+  $("#modalRoot").innerHTML = `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true">${head}
+    <div class="m-body"><div class="m-left"><div class="kicker" style="margin-bottom:10px">Prévia</div><div id="pvBox">${liPreview(p)}</div></div><div class="m-right">${right}</div></div>
+    <div class="actionbar">${bar}</div></div></div>`;
+  if (M.keepScroll) $(".overlay").scrollTop = scrollTop; M.keepScroll = false;
+  bindModal(post);
+}
+function rerenderPreview(){ const M = S.modal; if (!M || M.mode !== "edit" || !$("#pvBox")) return; const post = M.id ? S.posts.find(x=>x.id===M.id) : null; const p = { ...(post||{}), ...M.draft, media: post ? post.media : [] }; $("#pvBox").innerHTML = liPreview(p); bindPreview(); }
+function bindPreview(){
+  const mb = $("#moreBtn"); if (mb) mb.onclick = () => { S.modal.more = !S.modal.more; S.modal.mode==="edit" ? rerenderPreview() : (S.modal.keepScroll=true, renderModal()); };
+  $$("[data-car]").forEach(b => b.onclick = () => { S.modal.car = (S.modal.car||0) + Number(b.dataset.car); S.modal.mode==="edit" ? rerenderPreview() : (S.modal.keepScroll=true, renderModal()); });
+}
+function bindModal(post){
+  const M = S.modal;
+  $("#mClose").onclick = () => closeModal();
+  $("#ov").addEventListener("mousedown", e => { if (e.target.id === "ov") closeModal(); });
+  if ($("#mPrev")) $("#mPrev").onclick = () => navModal(-1);
+  if ($("#mNext")) $("#mNext").onclick = () => navModal(1);
+  bindPreview();
+
+  if (M.mode === "edit") {
+    const f = $("#editForm"); let t;
+    f.addEventListener("input", () => { M.dirty = true; M.draft = { ...M.draft, ...readForm() }; $("#mKicker").innerHTML = prodLabel(M.draft); clearTimeout(t); t = setTimeout(rerenderPreview, 200); });
+    $("#cancelEd").onclick = () => { if (M.dirty && !confirm("Descartar as alterações?")) return; if (post) { M.mode = "view"; M.draft = null; M.dirty = false; renderModal(); } else closeModal(true); };
+    const save = async (asDraft) => {
+      const d = readForm();
+      if (!d.title.trim()) return toast("Dê um título interno ao post.", true);
+      if (!d.date) return toast("Informe a data.", true);
+      $("#saveEd").disabled = true;
+      try {
+        const r = post ? await api("PUT", `/api/posts/${post.id}`, { ...d, version: post.version }) : await api("POST", "/api/posts", { ...d, status: asDraft ? "Rascunho" : undefined });
+        upsert(r.post); S.modal = { id: r.post.id, mode:"view", ctx: M.ctx.length ? M.ctx : [r.post.id] };
+        if (!S.modal.ctx.includes(r.post.id)) S.modal.ctx = [r.post.id];
+        toast(post ? "Post salvo." : asDraft ? "Rascunho criado. Agora você pode adicionar mídias." : "Post criado e enviado para aprovação. Agora você pode adicionar mídias.");
+        render(); renderModal();
+      } catch(e){ toast(e.message, true); if (e.status === 409) load(true); $("#saveEd").disabled = false; }
+    };
+    $("#saveEd").onclick = () => save(false);
+    if ($("#saveDraft")) $("#saveDraft").onclick = () => save(true);
+    return;
+  }
+  // visualização
+  const cb = $("#cmtBtn"); if (cb) cb.onclick = async () => {
+    const text = $("#cmtIn").value.trim(); if (!text) return;
+    cb.disabled = true;
+    try { const r = await api("POST", `/api/posts/${post.id}/comments`, { text }); upsert(r.post); M.keepScroll = true; renderModal(); render(); }
+    catch(e){ toast(e.message, true); cb.disabled = false; }
+  };
+  if ($("#okBtn")) $("#okBtn").onclick = async () => { $("#okBtn").disabled = true; await changeStatus(post.id, "Aprovado"); };
+  if ($("#adjBtn")) $("#adjBtn").onclick = () => { M.adj = true; M.keepScroll = true; renderModal(); setTimeout(()=>$("#adjText").focus(), 30); };
+  if ($("#adjCancel")) $("#adjCancel").onclick = () => { M.adj = false; M.keepScroll = true; renderModal(); };
+  if ($("#adjSend")) $("#adjSend").onclick = async () => { const t = $("#adjText").value.trim(); if (!t) return toast("Descreva os ajustes.", true); M.adj = false; await changeStatus(post.id, "Ajustes solicitados", t); };
+  if ($("#reopenBtn")) $("#reopenBtn").onclick = () => changeStatus(post.id, "Aguardando aprovação");
+  if ($("#editBtn")) $("#editBtn").onclick = () => { M.mode = "edit"; M.draft = { ...post }; M.dirty = false; renderModal(); };
+  if ($("#submitBtn")) $("#submitBtn").onclick = () => changeStatus(post.id, "Aguardando aprovação");
+  if ($("#pubBtn")) $("#pubBtn").onclick = () => changeStatus(post.id, "Publicado");
+  if ($("#delBtn")) $("#delBtn").onclick = async () => {
+    if (!confirm(`Excluir o post “${post.title}”? As mídias anexadas também serão apagadas.`)) return;
+    try { await api("DELETE", `/api/posts/${post.id}`); S.posts = S.posts.filter(x=>x.id!==post.id); closeModal(true); render(); toast("Post excluído."); } catch(e){ toast(e.message, true); }
+  };
+  // mídias
+  $$("[data-rm]").forEach(b => b.onclick = async () => {
+    if (!confirm("Remover esta mídia?")) return;
+    try { const r = await api("DELETE", `/api/media/${b.dataset.rm}`); upsert(r.post); M.keepScroll = true; M.car = 0; renderModal(); render(); } catch(e){ toast(e.message, true); }
+  });
+  $$("[data-mv]").forEach(b => b.onclick = async () => {
+    const i = Number(b.dataset.mv), d = Number(b.dataset.d); const ids = post.media.map(m=>m.id); [ids[i], ids[i+d]] = [ids[i+d], ids[i]];
+    try { const r = await api("PUT", `/api/posts/${post.id}`, { mediaOrder: ids, version: post.version }); upsert(r.post); M.keepScroll = true; renderModal(); render(); } catch(e){ toast(e.message, true); if (e.status===409) load(true); }
+  });
+  const fi = $("#fileIn"), dz = $("#dropZone");
+  if (fi) {
+    fi.onchange = () => { uploadFiles(post.id, [...fi.files]); fi.value = ""; };
+    ["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+    ["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+    dz.addEventListener("drop", e => uploadFiles(post.id, [...e.dataTransfer.files]));
+  }
+}
+
+// ================= categorias (gestão)
+function openCats(){ S.catEdit = S.cats.map(c => ({...c})); renderCats(); }
+function closeCats(){ S.catEdit = null; $("#catRoot").innerHTML = ""; if (!S.modal) document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if (S.catEdit && e.key === "Escape") { e.stopImmediatePropagation(); closeCats(); } }, true);
+function renderCats(focusLast){
+  const L = S.catEdit; const cnt = (id) => id ? S.posts.filter(p => p.category === id).length : 0;
+  $("#catRoot").innerHTML = `<div class="overlay" id="cov"><div class="modal" style="max-width:860px;min-height:auto" role="dialog" aria-modal="true" aria-label="Categorias">
+    <div class="m-head"><div style="flex:1;min-width:0"><div class="kicker">Configuração</div><h2>Categorias</h2>
+      <div class="sub">A cor marca os posts no calendário. O autor e o tipo de prévia definem como o post aparece na prévia.</div></div>
+      <button class="btn icon ghost" id="cClose" aria-label="Fechar" style="font-size:18px;width:34px">✕</button></div>
+    <div class="cat-list" style="padding:18px 20px">${L.map((c,i) => `
+      <div class="cat-row" style="--cc:${esc(c.color)}" data-i="${i}">
+        <div class="field"><label>Nome</label><input class="inp" data-k="name" value="${esc(c.name)}" maxlength="40" placeholder="Ex.: Newsletter"></div>
+        <div class="field"><label>Autor na prévia</label><input class="inp" data-k="author" value="${esc(c.author)}" maxlength="60" placeholder="Ex.: SiS ou nome da porta-voz"></div>
+        <div class="field"><label>Tipo de prévia</label><select class="inp" data-k="preview"><option value="linkedin" ${c.preview==="linkedin"?"selected":""}>Post do LinkedIn</option><option value="artigo" ${c.preview==="artigo"?"selected":""}>Artigo</option></select></div>
+        <button class="btn ghost sm" data-del="${i}" style="color:var(--st-adj)" ${cnt(c.id) ? `disabled title="Mova os ${cnt(c.id)} post(s) desta categoria antes de excluí-la"` : ""}>Excluir</button>
+        <div class="sw"><small>Cor</small>${CAT_PALETTE.map(col => `<button class="swb ${col.toLowerCase()===String(c.color).toLowerCase()?"on":""}" data-col="${col}" style="background:${col}" aria-label="Cor ${col}"></button>`).join("")}</div>
+        <div class="cnt">${c.id ? `${cnt(c.id)} post(s) nesta categoria` : "Nova categoria"}</div>
+      </div>`).join("")}
+      <button class="btn" id="cAdd" style="align-self:flex-start">+ Nova categoria</button>
+    </div>
+    <div class="actionbar"><span class="msg">Só dá para excluir uma categoria sem posts.</span><button class="btn" id="cCancel">Cancelar</button><button class="btn primary" id="cSave">Salvar categorias</button></div>
+  </div></div>`;
+  document.body.style.overflow = "hidden";
+  $$("#catRoot .cat-row").forEach(row => {
+    const i = Number(row.dataset.i);
+    $$("[data-k]", row).forEach(el => el.addEventListener("input", () => { L[i][el.dataset.k] = el.value; }));
+    $$("[data-col]", row).forEach(b => b.onclick = () => { L[i].color = b.dataset.col; renderCats(); });
+  });
+  $$("[data-del]").forEach(b => b.onclick = () => { L.splice(Number(b.dataset.del), 1); renderCats(); });
+  $("#cAdd").onclick = () => { L.push({ id:null, name:"", color: CAT_PALETTE[L.length % CAT_PALETTE.length], author:"SiS", preview:"linkedin" }); renderCats(true); };
+  $("#cClose").onclick = closeCats; $("#cCancel").onclick = closeCats;
+  $("#cov").addEventListener("mousedown", e => { if (e.target.id === "cov") closeCats(); });
+  $("#cSave").onclick = async () => {
+    if (L.some(c => !String(c.name).trim())) return toast("Dê um nome a todas as categorias.", true);
+    $("#cSave").disabled = true;
+    try { const r = await api("PUT", "/api/categories", { categories: L }); S.cats = r.categories; closeCats(); render(); if (S.modal) renderModal(); toast("Categorias salvas."); }
+    catch(e){ toast(e.message, true); $("#cSave").disabled = false; }
+  };
+  if (focusLast) { const ins = $$("#catRoot [data-k=name]"); ins[ins.length-1].focus(); }
+}
+
+// ================= upload
+async function compressImage(file){
+  if (!/image\/(jpeg|png|webp)/.test(file.type) || file.size <= IMG_MAX) return file;
+  const bmp = await createImageBitmap(file);
+  let scale = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  for (let q of [0.9, 0.82, 0.72]) {
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width*scale); c.height = Math.round(bmp.height*scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+    if (b && b.size <= IMG_MAX) return new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type:"image/jpeg" });
+    scale *= 0.85;
+  }
+  return file;
+}
+function redrawUploads(){ if (S.modal && S.modal.mode==="view") { S.modal.keepScroll = true; renderModal(); } }
+async function uploadFiles(postId, files){
+  let done = 0;
+  for (const f of files) {
+    if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm)|application\/pdf)$/.test(f.type)) { toast(`${f.name}: formato não suportado. Use JPG, PNG, WEBP, GIF, MP4, MOV, WEBM ou PDF.`, true); continue; }
+    if (f.size > FILE_MAX) { toast(`${f.name}: arquivo acima de 500 MB.`, true); continue; }
+    const key = Math.random().toString(36).slice(2);
+    S.uploads[key] = { postId, name: f.name, pct: 0, label: "preparando…" }; redrawUploads();
+    try {
+      const file = await compressImage(f);
+      const init = await api("POST", "/api/media", { postId, name: file.name, type: file.type, size: file.size });
+      for (let i = 0; i < init.chunks; i++) {
+        const part = file.slice(i*init.chunkSize, Math.min(file.size, (i+1)*init.chunkSize));
+        let ok = false, lastErr;
+        for (let a = 0; a < 3 && !ok; a++) {
+          try { const r = await fetch(`/api/media/${init.id}/${i}`, { method:"PUT", headers:{ Authorization:"Bearer "+S.token, "Content-Type":"application/octet-stream" }, body: part });
+            if (r.ok) ok = true; else { const d = await r.json().catch(()=>({})); lastErr = new Error(d.error || `Erro ${r.status}`); if (r.status===401) { logout(); throw lastErr; } }
+          } catch(e){ lastErr = e; }
+          if (!ok) await new Promise(r => setTimeout(r, 800*(a+1)));
+        }
+        if (!ok) throw lastErr || new Error("Falha no envio.");
+        S.uploads[key].pct = ((i+1)/init.chunks)*100; S.uploads[key].label = `${Math.round(S.uploads[key].pct)}% de ${(file.size/1048576).toFixed(1)} MB`;
+        const el = document.querySelector(`[data-up="${key}"]`); if (el) { el.querySelector("i").style.width = S.uploads[key].pct + "%"; el.querySelector(".lb").textContent = S.uploads[key].label; }
+      }
+      const r = await api("POST", `/api/media/${init.id}/complete`); upsert(r.post); done++;
+    } catch(e){ toast(`${f.name}: ${e.message}`, true); }
+    finally { delete S.uploads[key]; render(); redrawUploads(); }
+  }
+  if (done) toast(done === 1 ? "Arquivo anexado." : `${done} arquivos anexados.`);
+}
+
+// ================= início
+function start(){
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const t = new Date(); S.month = S.month || { y:t.getFullYear(), m:t.getMonth() };
+  S.view = store.get("sis.view." + S.user.role) || (isApprover() ? "ap" : window.innerWidth < 800 ? "list" : "cal");
+  if (!["cal","list","ap"].includes(S.view)) S.view = "cal";
+  renderShell(); load();
+}
+initFilters();
+setInterval(() => { if (S.token && !S.modal && !document.hidden) load(true); }, 60000);
+window.addEventListener("focus", () => { if (S.token && !S.modal) load(true); });
+S.token = store.get("sis.token"); try { S.user = JSON.parse(store.get("sis.user") || "null"); } catch { S.user = null; }
+if (S.token && S.user) start(); else showLogin();
+})();
+</script>
+</body>
+</html>
